@@ -33,7 +33,7 @@ jobs:
           script: |
             const fs = require('fs');
             // 直接在这里硬编码：使用硅基流动平台和 Qwen2.5-Coder 模型（编程能力极强且便宜/免费）
-            const model = "Qwen/Qwen2.5-Coder-32B-Instruct"; 
+            const model = "deepseek-ai/DeepSeek-V3"; 
             const baseUrl = "https://api.siliconflow.cn/v1";
             
             const config = {
@@ -62,6 +62,6 @@ jobs:
           # 【核心修改点】：把 README 里要求的 SILICONFLOW_API_KEY 映射给 OpenCode
           OPENCODE_API_KEY: ${{ secrets.SILICONFLOW_API_KEY }}
         with:
-          model: custom/Qwen/Qwen2.5-Coder-32B-Instruct
+          model: custom/deepseek-ai/DeepSeek-V3
           prompt: |
             ... (原有的 prompt 逻辑保持不变) ...
