@@ -1,0 +1,67 @@
+name: OpenCode - 项目管理
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  create-or-improve-project:
+    if: |
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request == null &&
+      (contains(github.event.comment.body, '/opencode') ||
+       contains(github.event.comment.body, '/oc'))
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Configure OpenCode provider
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            // 直接在这里硬编码：使用硅基流动平台和 Qwen2.5-Coder 模型（编程能力极强且便宜/免费）
+            const model = "Qwen/Qwen2.5-Coder-32B-Instruct"; 
+            const baseUrl = "https://api.siliconflow.cn/v1";
+            
+            const config = {
+              "$schema": "https://opencode.ai/config.json",
+              "provider": {
+                "custom": {
+                  "npm": "@ai-sdk/openai-compatible",
+                  "name": "Custom Provider",
+                  "options": {
+                    "baseURL": baseUrl,
+                    "apiKey": "{env:OPENCODE_API_KEY}"
+                  },
+                  "models": {
+                    [model]: { "name": model }
+                  }
+                }
+              }
+            };
+            fs.writeFileSync('opencode.json', JSON.stringify(config, null, 2));
+
+      # ... (中间生成 REQUIREMENTS.md 的 Setup 步骤保持不变，为了篇幅省略) ...
+
+      - name: Run OpenCode
+        uses: anomalyco/opencode/github@latest
+        env:
+          # 【核心修改点】：把 README 里要求的 SILICONFLOW_API_KEY 映射给 OpenCode
+          OPENCODE_API_KEY: ${{ secrets.SILICONFLOW_API_KEY }}
+        with:
+          model: custom/Qwen/Qwen2.5-Coder-32B-Instruct
+          prompt: |
+            ... (原有的 prompt 逻辑保持不变) ...
